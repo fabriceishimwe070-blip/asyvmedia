@@ -1,0 +1,22 @@
+﻿839@@setConnectionStatus('ΓÜá∩╕Å LiveKit SDK unavailable ΓÇö check connection', '#f87171');
+844@@setConnectionStatus('≡ƒƒí Requesting camera & microphoneΓÇª', '#fbbf24');
+854@@setConnectionStatus('≡ƒƒí Connecting to broadcast roomΓÇª', '#fbbf24');
+860@@setConnectionStatus('≡ƒö┤ ON AIR', '#ef4444');
+868@@setConnectionStatus('ΓÜá∩╕Å ' + (err && err.message ? err.message : 'Broadcast failed'), '#f87171');
+915@@room.on(RoomEvent.Reconnecting, () => setConnectionStatus('≡ƒƒí ReconnectingΓÇª', '#fbbf24'));
+916@@room.on(RoomEvent.Reconnected, () => setConnectionStatus('≡ƒö┤ ON AIR', '#ef4444'));
+917@@room.on(RoomEvent.Disconnected, () => setConnectionStatus('ΓÜ¬ Disconnected', '#94a3b8'));
+921@@if (room.state === 'connected') setConnectionStatus('≡ƒö┤ ON AIR ΓÇó ' + qualityLabel(quality), '#ef4444');
+1005@@setConnectionStatus('ΓÜá∩╕Å LiveKit SDK unavailable ΓÇö check connection', '#f87171');
+1010@@setConnectionStatus('≡ƒƒí Connecting to live streamΓÇª', '#fbbf24');
+1014@@setConnectionStatus('ΓÜá∩╕Å ' + ((data && data.error) || 'Unable to join stream'), '#f87171');
+1024@@setConnectionStatus('ΓÜá∩╕Å ' + (err && err.message ? err.message : 'Connection failed'), '#f87171');
+1043@@setConnectionStatus('≡ƒƒó LIVE', '#38bdf8');
+1049@@room.on(RoomEvent.TrackSubscribed, () => { refreshViewerPlayback(); setConnectionStatus('≡ƒƒó LIVE', '#38bdf8'); });
+1054@@room.on(RoomEvent.Reconnecting, () => setConnectionStatus('≡ƒƒí ReconnectingΓÇª', '#fbbf24'));
+1055@@room.on(RoomEvent.Reconnected, () => { setConnectionStatus('≡ƒƒó LIVE', '#38bdf8'); refreshViewerPlayback(); });
+1060@@if (room.state === 'connected') setConnectionStatus('≡ƒƒó LIVE ΓÇó ' + qualityLabel(quality) + ' signal', '#38bdf8');
+1088@@const btn = document.getElementById('btnMuteUnmute');
+1089@@const badge = document.getElementById('audioStatusBadge');
+1090@@if (btn) btn.innerText = '≡ƒöè Unmute Sound';
+1091@@if (badge) { badge.innerText = 'Sound: MUTED'; badge.style.color = '#f87171'; }

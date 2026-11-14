@@ -1,0 +1,693 @@
+/* ========================================================
+   ASYVMEDIA STUDIO — Master CSS System
+   YouTube-Style Structural Layout & Thumbnail Architecture
+   Consistent 16:9 Video Aspect Ratio, Rounded Corners, No Stretched Media
+   Live Badges, Realistic iPhone Vertical Shorts, Voice Notes, Chat
+   ======================================================== */
+
+:root {
+  --bg-main: #090a0f;
+  --bg-sidebar: #0e1017;
+  --bg-card: #131520;
+  --bg-card-hover: #191c2b;
+  --bg-subtle: #1a1d2d;
+  --bg-input: #10121b;
+  --border: #232738;
+  --border-focus: #e1306c;
+  
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+
+  /* Instagram-Inspired Cinema Palette */
+  --ig-orange: #f09433;
+  --ig-coral: #e6683c;
+  --ig-red: #dc2743;
+  --ig-pink: #cc2366;
+  --ig-purple: #bc1888;
+  --ig-gradient: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+  --ig-gradient-hover: linear-gradient(45deg, #f59e0b 0%, #ea580c 25%, #e11d48 50%, #db2777 75%, #c026d3 100%);
+  --ig-gradient-subtle: linear-gradient(135deg, rgba(240, 148, 51, 0.15) 0%, rgba(204, 35, 102, 0.2) 100%);
+  --ig-glow: 0 4px 20px rgba(220, 39, 67, 0.35);
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-full: 9999px;
+
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.8);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.5;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ========================================================
+   YOUTUBE-STYLE TOP NAVIGATION HEADER
+   ======================================================== */
+.yt-header {
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  height: 58px;
+  background: rgba(9, 10, 15, 0.96);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.menu-toggle-btn {
+  background: none;
+  border: none;
+  color: var(--text-main);
+  font-size: 20px;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+}
+.menu-toggle-btn:hover {
+  background: var(--bg-subtle);
+}
+
+.brand-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: white;
+}
+
+.brand-logo-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--ig-gradient);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 17px;
+  color: white;
+  box-shadow: var(--ig-glow);
+}
+
+.brand-title {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  background: linear-gradient(90deg, #ffffff 40%, #fbcfe8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.brand-region-tag {
+  font-size: 10px;
+  color: var(--text-dim);
+  font-weight: 700;
+  margin-left: 2px;
+  vertical-align: super;
+}
+
+.header-center {
+  flex: 1;
+  max-width: 680px;
+  display: flex;
+  align-items: center;
+  margin: 0 24px;
+}
+
+.yt-search-form {
+  display: flex;
+  width: 100%;
+  position: relative;
+}
+
+.yt-search-input {
+  flex: 1;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-right: none;
+  color: white;
+  padding: 9px 18px;
+  border-radius: var(--radius-full) 0 0 var(--radius-full);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.yt-search-input:focus {
+  border-color: var(--ig-pink);
+}
+
+.yt-search-btn {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  padding: 0 20px;
+  border-radius: 0 var(--radius-full) var(--radius-full) 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+.yt-search-btn:hover {
+  background: var(--border);
+  color: white;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn-ig-gradient {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--ig-gradient);
+  color: white;
+  border: none;
+  padding: 8px 18px;
+  border-radius: var(--radius-full);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--ig-glow);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  text-decoration: none;
+}
+.btn-ig-gradient:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.1);
+  box-shadow: 0 6px 24px rgba(220, 39, 67, 0.5);
+}
+
+.icon-button {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-main);
+  padding: 8px 14px;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s;
+  text-decoration: none;
+  position: relative;
+}
+.icon-button:hover {
+  background: var(--bg-subtle);
+  border-color: #475569;
+}
+
+.unread-bubble-badge {
+  background: #dc2626;
+  color: white;
+  font-size: 10px;
+  font-weight: 900;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  border: 1.5px solid var(--bg-main);
+  box-shadow: 0 2px 6px rgba(220, 38, 38, 0.6);
+  animation: pulseLive 2s infinite;
+}
+
+@keyframes pulseLive {
+  0% { opacity: 1; }
+  50% { opacity: 0.75; }
+  100% { opacity: 1; }
+}
+
+/* ========================================================
+   YOUTUBE-STYLE APP LAYOUT
+   ======================================================== */
+.yt-layout {
+  display: flex;
+  min-height: calc(100vh - 58px);
+}
+
+.yt-sidebar {
+  width: 240px;
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border);
+  flex-shrink: 0;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+  height: calc(100vh - 58px);
+  position: sticky;
+  top: 58px;
+  transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sidebar-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: transparent;
+  border: 1px solid transparent;
+  text-align: left;
+}
+.sidebar-nav-item:hover {
+  background: var(--bg-card);
+  color: white;
+}
+.sidebar-nav-item.active {
+  background: var(--ig-gradient-subtle);
+  border-color: rgba(220, 39, 67, 0.35);
+  color: white;
+}
+
+.nav-icon {
+  font-size: 18px;
+  width: 24px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.sidebar-section-title {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text-dim);
+  padding: 12px 14px 4px;
+}
+
+.sidebar-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 8px 10px;
+}
+
+.yt-content-stage {
+  flex: 1;
+  min-width: 0;
+  padding: 16px 28px 40px;
+}
+
+/* Category Filter Chips Bar */
+.category-chips-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 14px;
+  margin-bottom: 20px;
+}
+.category-chips-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.cat-chip {
+  padding: 7px 16px;
+  border-radius: var(--radius-full);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.cat-chip:hover {
+  background: var(--bg-subtle);
+  color: white;
+  border-color: #475569;
+}
+.cat-chip.active {
+  background: var(--ig-gradient);
+  color: white;
+  border-color: transparent;
+  box-shadow: 0 2px 10px rgba(220, 39, 67, 0.4);
+}
+
+/* ========================================================
+   YOUTUBE-STYLE VIDEO CARDS & 16:9 THUMBNAIL DESIGN
+   ======================================================== */
+.video-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 24px 18px;
+  margin-bottom: 40px;
+}
+
+.yt-video-card {
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  transition: transform 0.2s;
+  outline: none;
+  border-radius: var(--radius-md);
+}
+.yt-video-card:hover {
+  transform: translateY(-3px);
+}
+.yt-video-card:hover .yt-thumb-img {
+  transform: scale(1.04);
+}
+
+.yt-thumb-container {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: #0a0c14;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.yt-thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  display: block;
+}
+
+.yt-duration-badge {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(4px);
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: monospace;
+  padding: 2px 6px;
+  border-radius: 4px;
+  z-index: 4;
+}
+
+.yt-live-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: #dc2626;
+  color: white;
+  font-size: 11px;
+  font-weight: 900;
+  padding: 3px 8px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  z-index: 5;
+  box-shadow: 0 2px 8px rgba(220, 38, 38, 0.6);
+  animation: pulseLive 1.5s infinite;
+}
+
+.yt-play-hover-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.2s;
+  z-index: 3;
+}
+.yt-video-card:hover .yt-play-hover-overlay {
+  opacity: 1;
+}
+
+.yt-play-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--ig-gradient);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 16px;
+  box-shadow: 0 4px 14px rgba(220, 39, 67, 0.6);
+  transform: scale(0.95);
+  transition: transform 0.2s;
+}
+.yt-video-card:hover .yt-play-icon {
+  transform: scale(1.05);
+}
+
+.yt-card-meta {
+  display: flex;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.story-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  padding: 2px;
+  background: var(--ig-gradient);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.story-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid #000;
+}
+
+.yt-card-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.yt-video-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: white;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-bottom: 4px;
+  transition: color 0.15s;
+}
+.yt-video-card:hover .yt-video-title {
+  color: var(--ig-coral);
+}
+
+.yt-creator-name {
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.yt-creator-name:hover {
+  color: white;
+}
+
+.yt-stats-row {
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-top: 2px;
+}
+
+/* ========================================================
+   MODALS, FORMS & DIALOGS
+   ======================================================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(8px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-dialog {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  width: 100%;
+  max-width: 520px;
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+}
+
+.modal-header-bar {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--bg-sidebar);
+}
+
+.form-group {
+  margin-bottom: 16px;
+}
+
+.form-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.form-input, .form-select, .form-textarea {
+  width: 100%;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  color: white;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  border-color: var(--ig-pink);
+}
+
+.btn-danger-sm {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-danger-sm:hover {
+  background: #ef4444;
+  color: white;
+}
+
+@media (max-width: 1024px) {
+  .yt-sidebar {
+    width: 72px;
+    padding: 10px 6px;
+  }
+  .sidebar-section-title, .sidebar-nav-item span:not(.nav-icon), .sidebar-divider, .desktop-only {
+    display: none;
+  }
+  .sidebar-nav-item {
+    justify-content: center;
+    padding: 12px 0;
+  }
+  .video-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .yt-sidebar {
+    display: none;
+  }
+  .yt-content-stage {
+    padding: 12px 14px;
+  }
+  .header-center {
+    display: none;
+  }
+  .video-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================================
+   REFINED SCROLLBAR ("SCROLL BALL") — smooth, rounded, branded
+   Adds a modern pill-shaped thumb with hover/active feedback.
+   Intentionally hidden scrollbars (.category-chips-bar, shorts
+   feed, etc.) keep their own display:none rules and are unaffected.
+   ============================================================ */
+html, * {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(204, 35, 102, 0.55) transparent;
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(220, 39, 67, 0.55) 0%, rgba(188, 24, 136, 0.55) 100%);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  min-height: 40px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, rgba(220, 39, 67, 0.9) 0%, rgba(188, 24, 136, 0.9) 100%);
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:active {
+  background: linear-gradient(180deg, #dc2743 0%, #bc1888 100%);
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Baseline alignment for the inline SVG interface icons used across pages */
+svg.asyv-i {
+  vertical-align: -0.15em;
+  flex-shrink: 0;
+}

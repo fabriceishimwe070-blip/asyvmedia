@@ -1,0 +1,357 @@
+      // Quality menu + honest transcode status + download permission
+      applyTheaterQualityData(meta || {});
+      stopTranscodePolling();
+      hideQualityPopover('theater');
+      document.getElementById('theaterTranscodeStrip').innerHTML = '';
+              <button type="button" class="asyv-tool-chip" onclick="openShortsQuality(${id}, this)" title="Video quality">
+                <svg class="asyv-i" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <span id="shorts-quality-label-${id}">Quality</span>
+              <button type="button" class="asyv-tool-chip" onclick="downloadProduction(${id}, 0, this)" title="Download">
+              </button>
+      downloadProduction(Number(activePhotoPost.id), 0, btn, activePhotoPost.download);
+    // QUALITY ENGINE (real FFmpeg renditions) + APPROVED DOWNLOADS
+    // Only renditions the server actually produced and verified are listed.
+    // Nothing here ever invents a resolution: unprocessed tiers are shown as
+    // "not generated yet" with the real reason from the backend.
+    let transcodePollTimer = null;
+    const theaterQuality = { qualities: [], transcode: { has_job: false }, download: null, current: 'source' };
+    function asyvBytes(n) {
+      n = Number(n || 0);
+      if (n <= 0) return '';
+      if (n >= 1073741824) return (n / 1073741824).toFixed(2) + ' GB';
+      if (n >= 1048576) return (n / 1048576).toFixed(1) + ' MB';
+      return (n / 1024).toFixed(0) + ' KB';
+    function asyvTierName(profile) {
+      const m = /^p(\d{3,4})$/.exec(String(profile || ''));
+      return m ? m[1] + 'p' : String(profile || '');
+    function setTheaterQualityLabel(text) {
+      const el = document.getElementById('theaterQualityLabel');
+      if (el) el.innerText = text;
+    // "Auto" picks the best verified rendition the connection can carry.
+    function asyvAutoProfile(qualities) {
+      const tiers = qualities.filter(q => !q.is_source);
+      if (!tiers.length) return 'source';
+      let mbps = 8;
+      const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (conn && typeof conn.downlink === 'number' && conn.downlink > 0) mbps = conn.downlink * 8;
+      const ordered = tiers.slice().sort((a, b) => (b.bitrate_kbps || 0) - (a.bitrate_kbps || 0));
+      for (const t of ordered) {
+        if ((t.bitrate_kbps || 9999) <= mbps * 0.75) return t.profile;
+      return ordered[ordered.length - 1].profile;
+    function applyTheaterQualityData(meta) {
+      theaterQuality.qualities = meta.qualities || [Object.assign({
+        profile: 'source', label: 'Original file', media_url: (meta.post || {}).media_url, is_source: 1
+      })];
+      theaterQuality.transcode = meta.transcode || { has_job: false };
+      theaterQuality.download = meta.download || null;
+      theaterQuality.current = 'source';
+      const v = document.getElementById('theaterPlayerVideo');
+      if (v && meta.post && v.getAttribute('data-profile') !== 'source') {
+        v.setAttribute('data-profile', 'source');
+      // The chip must state what is actually being served: "Auto" only makes
+      // sense once the server produced more than one verified rendition.
+      setTheaterQualityLabel(theaterQuality.qualities.length > 1 ? 'Auto' : 'Original');
+      renderTheaterTranscodeStrip();
+      hideQualityPopover('theater');
+      if (asyvIsWorking()) startTranscodePolling(meta.post ? meta.post.id : 0);
+      else stopTranscodePolling();
+    function asyvIsWorking() {
+      const s = theaterQuality.transcode || {};
+      return s.has_job && ['queued', 'running', 'partial'].includes(s.status);
+    function renderTheaterTranscodeStrip() {
+      const box = document.getElementById('theaterTranscodeStrip');
+      if (!box) return;
+      const s = theaterQuality.transcode || {};
+      const ready = theaterQuality.qualities.filter(q => !q.is_source).length;
+      if (!s.has_job) {
+        box.innerHTML = `
+          <div class="asyv-status-strip blocked">
+            <svg class="asyv-i" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+            <span>No quality renditions exist for this production yet, so only the original master is offered.</span>
+            ${s.can_manage ? `<button class="icon-button" onclick="requeueActiveProduction()">Start quality processing</button>` : ''}
+          </div>`;
+      if (s.status === 'awaiting_ffmpeg') {
+        box.innerHTML = `
+          <div class="asyv-status-strip blocked">
+            <svg class="asyv-i" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+            <span><strong>FFmpeg is not available on this server.</strong> No alternate qualities were generated - the player is serving the original master only. ${escapeHtml(s.requirement || '')}</span>
+          </div>`;
+      if (['queued', 'running', 'partial'].includes(s.status)) {
+        const pct = Number(s.progress || 0);
+        box.innerHTML = `
+          <div class="asyv-status-strip working">
+            <span>Processing qualities${s.step ? ' - ' + escapeHtml(s.step) : ''} (${ready} ready)</span>
+            <div class="asyv-progress-track"><div class="asyv-progress-fill" style="width: ${Math.min(100, Math.max(0, pct))}%"></div></div>
+            <span>${pct}%</span>
+          </div>`;
+        return;
+      if (s.status === 'completed') {
+        box.innerHTML = `
+          <div class="asyv-status-strip done">
+            <svg class="asyv-i" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>Quality versions ready: ${ready} verified rendition(s) plus the original master.</span>
+          </div>`;
+        return;
+      if (s.status === 'failed') {
+        box.innerHTML = `
+          <div class="asyv-status-strip blocked">
+            <span>Quality processing did not finish: ${escapeHtml(s.error || 'unknown error')} No file is labelled with a quality it does not have.</span>
+            ${s.can_manage ? `<button class="icon-button" onclick="requeueActiveProduction()">Try again</button>` : ''}
+          </div>`;
+        return;
+      box.innerHTML = `<div class="asyv-status-strip"><span>Source: ${escapeHtml(s.source_label || 'Original master')} (${escapeHtml(s.source_dimensions || 'not measured')}) - ${ready} alternate quality version(s) generated.</span></div>`;
+    function toggleQualityPopover(scope) {
+      const pop = document.getElementById('theaterQualityPopover');
+      if (!pop) return;
+      if (pop.classList.contains('show')) { hideQualityPopover(scope); return; }
+      pop.innerHTML = buildQualityPopoverHtml(theaterQuality.qualities, theaterQuality.transcode, theaterQuality.current, 'theater');
+      pop.classList.add('show');
+    function hideQualityPopover() {
+      const pop = document.getElementById('theaterQualityPopover');
+      if (pop) { pop.classList.remove('show'); pop.innerHTML = ''; }
+      document.querySelectorAll('.asyv-popover[data-shorts-pop]').forEach(p => p.remove());
+    function buildQualityPopoverHtml(qualities, transcode, current, scope) {
+      const s = transcode || {};
+      const pending = (s.pending_tiers || []).map(asyvTierName);
+      let html = '<div class="asyv-popover-title">Quality</div>';
+
+      html += `<button type="button" class="asyv-quality-opt ${current === 'auto' ? 'active' : ''}" onclick="chooseQuality('auto')"><span>Auto (recommended)</span><span class="q-meta">by connection</span></button>`;
+
+      qualities.forEach(q => {
+        const size = asyvBytes(q.filesize_bytes);
+        const dims = q.width && q.height ? `${q.width}x${q.height}` : '';
+        const meta = [q.bitrate_kbps ? q.bitrate_kbps + ' kbps' : '', size, dims].filter(Boolean).join(' - ');
+        html += `<button type="button" class="asyv-quality-opt ${current === q.profile ? 'active' : ''}" onclick="chooseQuality('${escapeHtml(q.profile)}')">
+          <span>${escapeHtml(q.label)}</span><span class="q-meta">${escapeHtml(meta)}</span>
+        </button>`;
+
+      if (pending.length) {
+        html += `<div class="asyv-popover-title" style="padding-top: 10px;">Not generated yet</div>`;
+        pending.forEach(p => {
+          html += `<button type="button" class="asyv-quality-opt pending" disabled>
+            <span>${escapeHtml(p)}</span><span class="q-meta">${s.status === 'awaiting_ffmpeg' ? 'needs FFmpeg' : 'in queue'}</span>
+          </button>`;
+        });
+
+      if (s.status === 'awaiting_ffmpeg' && s.requirement) {
+        html += `<div class="asyv-note-box warn">${escapeHtml(s.requirement)}</div>`;
+      } else if (!s.has_job) {
+        html += `<div class="asyv-note-box">Only the original master is available for this production. No other resolution has been produced.</div>`;
+
+      if (scope !== 'shorts' && s.can_manage && (s.status === 'failed' || s.status === 'partial' || !s.has_job)) {
+        html += `<button type="button" class="asyv-quality-opt" onclick="requeueActiveProduction()"><span>Process missing qualities now</span></button>`;
+      }
+      return html;
+    }
+
+    function chooseQuality(profile) {
+      hideQualityPopover('theater');
+      const v = document.getElementById('theaterPlayerVideo');
+      if (!v) return;
+
+      if (profile === 'auto') {
+        profile = asyvAutoProfile(theaterQuality.qualities);
+      }
+      const q = theaterQuality.qualities.find(x => x.profile === profile) || theaterQuality.qualities[0];
+      if (!q) return;
+
+      const wasPlaying = !v.paused;
+      const at = v.currentTime || 0;
+      theaterQuality.current = q.profile;
+      v.src = q.media_url;
+      v.setAttribute('data-profile', q.profile);
+      v.load();
+      if (wasPlaying) { v.currentTime = at; v.play().catch(() => {}); }
+      setTheaterQualityLabel(q.profile === 'source' ? 'Original' : asyvTierName(q.profile));
+    }
+
+    function startTranscodePolling(postId) {
+      stopTranscodePolling();
+      if (!postId) return;
+      transcodePollTimer = setInterval(async () => {
+        try {
+          const res = await fetch(`api.php?action=transcode_status&post_id=${postId}`);
+          const data = await res.json();
+          if (!data.transcode) return;
+          data.transcode.can_manage = theaterQuality.transcode.can_manage;
+          theaterQuality.transcode = data.transcode;
+          const gens = data.renditions || [];
+          const active = theaterQuality.current;
+          theaterQuality.qualities = asyvMergeQualities(gens, data.transcode);
+          renderTheaterTranscodeStrip();
+          const pop = document.getElementById('theaterQualityPopover');
+          if (pop && pop.classList.contains('show')) {
+            pop.innerHTML = buildQualityPopoverHtml(theaterQuality.qualities, theaterQuality.transcode, active, 'theater');
+          }
+          if (!asyvIsWorking()) stopTranscodePolling();
+        } catch (err) { /* keep the last honest state on a network hiccup */ }
+      }, 4000);
+    }
+
+    function stopTranscodePolling() {
+      if (transcodePollTimer) { clearInterval(transcodePollTimer); transcodePollTimer = null; }
+    }
+
+    // The master entry always stays; verified renditions replace the old list.
+    function asyvMergeQualities(generations, transcode) {
+      const master = theaterQuality.qualities.find(q => q.is_source) || { profile: 'source', label: 'Original file', is_source: 1 };
+      if (!master.media_url && activeTheaterPost) master.media_url = activeTheaterPost.media_url;
+      const list = [master];
+      (generations || []).forEach(r => {
+        if (r.is_source) {
+          master.label = r.label || master.label;
+          master.width = r.width; master.height = r.height;
+          master.bitrate_kbps = r.bitrate_kbps; master.filesize_bytes = r.filesize_bytes;
+          return;
+        if (!r.verified) return;
+        list.push({
+          profile: r.profile, label: r.label, width: r.width, height: r.height,
+          bitrate_kbps: r.bitrate_kbps, filesize_bytes: r.filesize_bytes,
+          media_url: r.media_url, rendition_id: r.id, is_source: 0
+        });
+      return list;
+    }
+
+    async function requeueActiveProduction() {
+      const fd = new FormData();
+      fd.append('post_id', activeTheaterPost.id);
+      const res = await fetch('api.php?action=transcode_retry', { method: 'POST', body: fd });
+      const data = await res.json();
+      alert(data.message || data.error || 'The server could not queue this production.');
+      if (data.success) {
+        hideQualityPopover('theater');
+        const refreshed = await fetch(`api.php?action=get_post_details&id=${activeTheaterPost.id}`).then(r => r.json()).catch(() => null);
+        if (refreshed && refreshed.post) populateTheater(refreshed.post, refreshed.related || [], refreshed);
+      }
+    }
+
+      }
+    }
+
+      if (!activeTheaterPost) return;
+      const q = theaterQuality.qualities.find(x => x.profile === theaterQuality.current) || theaterQuality.qualities[0];
+      const renditionId = q && !q.is_source ? Number(q.rendition_id || 0) : 0;
+      await downloadProduction(activeTheaterPost.id, renditionId, document.getElementById('theaterDownloadChip'), theaterQuality.download);
+    }
+
+    async function downloadProduction(postId, renditionId, btn, knownAccess) {
+        return;
+      }
+
+        return;
+      }
+
+      const url = `api.php?action=download_post&post_id=${postId}` + (renditionId ? `&rendition_id=${renditionId}` : '');
+      }
+    }
+
+      if (activeTheaterPost && Number(activeTheaterPost.id) === Number(postId) && theaterQuality.download) {
+        return theaterQuality.download;
+      }
+      }
+    }
+
+
+
+      }
+    }
+
+
+        }
+      }
+    }
+
+    // Shorts: the feed cache has no rendition rows, so ask the engine directly
+    async function openShortsQuality(postId, btn) {
+      const frame = btn.closest('.shorts-frame');
+      if (!frame) return;
+      const existing = frame.querySelector('.asyv-popover[data-shorts-pop]');
+      if (existing) { existing.remove(); return; }
+      document.querySelectorAll('.asyv-popover[data-shorts-pop]').forEach(p => p.remove());
+
+      const pop = document.createElement('div');
+      pop.className = 'asyv-popover show';
+      pop.setAttribute('data-shorts-pop', postId);
+      pop.style.position = 'absolute';
+      pop.style.bottom = '176px';
+      pop.innerHTML = '<div class="asyv-popover-title">Quality</div><div class="asyv-note-box">Checking generated versions...</div>';
+      frame.appendChild(pop);
+
+        const res = await fetch(`api.php?action=transcode_status&post_id=${postId}`);
+        const gens = data.renditions || [];
+        const feed = (shortsFeedCache || []).find(x => Number(x.id) === Number(postId)) || {};
+        const masterUrl = (gens.find(g => g.is_source) || {}).media_url || feed.media_url ||
+          (frame.querySelector('.shorts-feed-video') || {}).src || '';
+        const list = [{ profile: 'source', label: 'Original file', is_source: 1, media_url: masterUrl }];
+        const src = gens.find(g => g.is_source);
+        if (src) list[0] = { profile: 'source', label: src.label, is_source: 1, media_url: masterUrl, width: src.width, height: src.height, bitrate_kbps: src.bitrate_kbps, filesize_bytes: src.filesize_bytes };
+        gens.filter(g => g.verified && !g.is_source).forEach(g => list.push({
+          profile: g.profile, label: g.label, width: g.width, height: g.height,
+          bitrate_kbps: g.bitrate_kbps, filesize_bytes: g.filesize_bytes, media_url: g.media_url, rendition_id: g.id, is_source: 0
+        }));
+        const state = data.transcode || { has_job: false };
+        state.can_manage = true;
+        pop.innerHTML = buildQualityPopoverHtml(list, state, 'source', 'shorts')
+          + `<div class="asyv-popover-title" style="padding-top: 10px;">Download</div>`
+          + `<button type="button" class="asyv-quality-opt" onclick="downloadProduction(${postId}, 0, this)"><span>Download original</span></button>`
+          + gens.filter(g => g.verified && !g.is_source).map(g =>
+            `<button type="button" class="asyv-quality-opt" onclick="downloadProduction(${postId}, ${Number(g.id)}, this)"><span>Download ${escapeHtml(g.label)}</span></button>`).join('');
+
+        // Wire the quality buttons to this specific short video element
+        pop.querySelectorAll('.asyv-quality-opt').forEach(el => {
+          const m = /chooseQuality\('([^']+)'\)/.exec(el.getAttribute('onclick') || '');
+          if (!m) return;
+          el.onclick = async () => {
+            const video = frame.querySelector('.shorts-feed-video');
+            let profile = m[1];
+            if (profile === 'auto') profile = asyvAutoProfile(list);
+            const q = list.find(x => x.profile === profile) || list[0];
+            if (!video || !q || !q.media_url) return;
+            const wasPlaying = !video.paused;
+            const at = video.currentTime || 0;
+            video.src = q.media_url;
+            video.load();
+            if (wasPlaying) { video.currentTime = at; video.play().catch(() => {}); }
+            const lbl = document.getElementById(`shorts-quality-label-${postId}`);
+            if (lbl) lbl.innerText = q.is_source ? 'Original' : asyvTierName(q.profile);
+            pop.remove();
+          };
+        });
+      } catch (err) {
+        pop.innerHTML = '<div class="asyv-popover-title">Quality</div><div class="asyv-note-box warn">Quality information is unavailable right now.</div>';
+      }
+    }
+
+    // Close any open quality popover when clicking elsewhere
+      if (!e.target.closest('.asyv-popover, .asyv-tool-chip')) {
+        document.querySelectorAll('.asyv-popover.show').forEach(p => {
+          if (p.hasAttribute('data-shorts-pop')) p.remove();
+          else { p.classList.remove('show'); p.innerHTML = ''; }
+        });
+      }
+
+    // Esc closes an open quality popover first, and only then the dialog behind it
+    window.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      const open = document.querySelector('.asyv-popover.show, .asyv-popover[data-shorts-pop]');
+      if (!open) return;
+      e.stopPropagation();
+      hideQualityPopover();
+    }, true);
+
+
+      });
+
+      }
+      });
+    }
+
+    }
+
+      try {
+        const data = await res.json();
+    }
+
+    document.addEventListener('click', e => {
+
+    });

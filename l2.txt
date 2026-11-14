@@ -1,0 +1,8 @@
+﻿296| <button id="btnPlayPause" class="icon-button" style="padding: 6px 12px;" onclick="togglePlayPause()">ΓÅ╕ Pause</button>
+297| <button id="btnMuteUnmute" class="icon-button" style="padding: 6px 14px; background: var(--ig-gradient); color: white;" onclick="toggleAudioMute()">
+545| function setConnectionStatus(text, color) {
+573| function togglePlayPause() {
+575| const btn = document.getElementById('btnPlayPause');
+595| const btn = document.getElementById('btnMuteUnmute');
+619| document.getElementById('btnMuteUnmute').innerText = '≡ƒöç Mute Sound';
+1088| const btn = document.getElementById('btnMuteUnmute');

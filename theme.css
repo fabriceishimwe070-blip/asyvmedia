@@ -1,0 +1,408 @@
+/* ============================================================
+   ASYVMEDIA THEME LAYER  (additive - safe to delete entirely)
+   ------------------------------------------------------------
+   This file never restyles the site on its own. Every rule below is
+   scoped behind an attribute the theme controller sets:
+
+     html[data-theme="light"]   -> bright surfaces, dark text
+     (no attribute / "dark")    -> the original ASYVMEDIA look, untouched
+     html[data-accent="..."]    -> accent tint on focus, selection, scrollbar
+
+   Because of that scoping, removing this file (or the theme switcher)
+   leaves the website exactly as it was, and a visitor who has never
+   picked a theme sees the current design unchanged.
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   1. Accent tokens. Defaults equal today's brand colours, so an
+      un-selected theme is pixel-identical to the current site.
+   ------------------------------------------------------------ */
+:root {
+  --accent: #cc2366;
+  --accent-strong: #a31653;
+  --accent-rgb: 204, 35, 102;
+  --accent-soft: rgba(204, 35, 102, 0.12);
+  --accent-ring: rgba(220, 39, 67, 0.35);
+}
+
+html[data-accent="sky"] {
+  --accent: #0284c7; --accent-strong: #075985; --accent-rgb: 56, 189, 248;
+  --accent-soft: rgba(56, 189, 248, 0.14); --accent-ring: rgba(56, 189, 248, 0.45);
+  --border-focus: #38bdf8; --ig-pink: #0284c7;
+}
+html[data-accent="emerald"] {
+  --accent: #047857; --accent-strong: #065f46; --accent-rgb: 52, 211, 153;
+  --accent-soft: rgba(16, 185, 129, 0.14); --accent-ring: rgba(52, 211, 153, 0.45);
+  --border-focus: #34d399; --ig-pink: #047857;
+}
+html[data-accent="amber"] {
+  --accent: #b45309; --accent-strong: #92400e; --accent-rgb: 251, 191, 36;
+  --accent-soft: rgba(251, 191, 36, 0.18); --accent-ring: rgba(251, 191, 36, 0.5);
+  --border-focus: #fbbf24; --ig-pink: #b45309;
+}
+html[data-accent="rose"] {
+  --accent: #e11d48; --accent-strong: #9f1239; --accent-rgb: 244, 63, 94;
+  --accent-soft: rgba(244, 63, 94, 0.14); --accent-ring: rgba(244, 63, 94, 0.45);
+  --border-focus: #f43f5e; --ig-pink: #e11d48;
+}
+html[data-accent="violet"] {
+  --accent: #6d28d9; --accent-strong: #5b21b6; --accent-rgb: 167, 139, 250;
+  --accent-soft: rgba(139, 92, 246, 0.15); --accent-ring: rgba(167, 139, 250, 0.45);
+  --border-focus: #a78bfa; --ig-pink: #6d28d9;
+}
+
+/* Accent-driven touches that exist in both themes (the brand logo,
+   gradients and buttons are deliberately left alone). */
+html[data-accent] ::selection { background: rgba(var(--accent-rgb), 0.28); }
+html[data-accent] { scrollbar-color: rgba(var(--accent-rgb), 0.55) transparent; }
+html[data-accent] ::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.55) 0%, var(--accent) 100%);
+  background-clip: padding-box;
+}
+html[data-accent] .yt-search-input:focus { border-color: var(--border-focus); }
+html[data-accent] .form-input:focus,
+html[data-accent] .form-select:focus,
+html[data-accent] .form-textarea:focus { border-color: var(--border-focus); }
+html[data-accent] .sidebar-nav-item.active { border-color: var(--accent-ring); }
+html[data-accent] :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ------------------------------------------------------------
+   2. Light theme tokens (the same names style.css already uses).
+   ------------------------------------------------------------ */
+html[data-theme="light"] {
+  --bg-main: #f1f4fa;
+  --bg-sidebar: #ffffff;
+  --bg-card: #ffffff;
+  --bg-card-hover: #eff3fa;
+  --bg-subtle: #e7ecf5;
+  --bg-input: #f7f9fd;
+
+  --border: #d8dfec;
+  --border-focus: var(--accent);
+
+  --text-main: #0f1729;
+  --text-muted: #47546b;
+  --text-dim: #5b6a83;
+
+  --ig-gradient-subtle: linear-gradient(135deg, rgba(240, 148, 51, 0.10) 0%, rgba(204, 35, 102, 0.12) 100%);
+  --ig-glow: 0 4px 16px rgba(220, 39, 67, 0.22);
+
+  --shadow-sm: 0 1px 3px rgba(15, 23, 41, 0.08), 0 1px 2px rgba(15, 23, 41, 0.05);
+  --shadow-md: 0 6px 18px rgba(15, 23, 41, 0.10);
+  --shadow-lg: 0 18px 44px rgba(15, 23, 41, 0.16);
+}
+
+/* ------------------------------------------------------------
+   3. Light adaptation for the master stylesheet (style.css).
+      Only rules that hardcoded a colour need restating here.
+   ------------------------------------------------------------ */
+html[data-theme="light"] body { background-color: var(--bg-main); color: var(--text-main); }
+
+html[data-theme="light"] .yt-header { background: rgba(255, 255, 255, 0.92); }
+html[data-theme="light"] .brand-badge { color: var(--text-main); }
+html[data-theme="light"] .brand-title {
+  background: linear-gradient(90deg, #14213a 40%, #be1e5d 100%);
+  -webkit-background-clip: text;
+}
+html[data-theme="light"] .brand-region-tag { color: var(--accent); }
+html[data-theme="light"] .yt-search-input { color: var(--text-main); }
+html[data-theme="light"] .yt-search-input::placeholder { color: #8d9bb2; }
+html[data-theme="light"] .yt-search-btn { color: var(--text-muted); }
+html[data-theme="light"] .yt-search-btn:hover { color: var(--text-main); }
+
+html[data-theme="light"] .icon-button { color: var(--text-main); }
+html[data-theme="light"] .icon-button:hover { border-color: #a9b6ca; }
+html[data-theme="light"] .menu-toggle-btn { color: var(--text-main); }
+
+html[data-theme="light"] .sidebar-nav-item { color: var(--text-muted); }
+html[data-theme="light"] .sidebar-nav-item:hover,
+html[data-theme="light"] .sidebar-nav-item.active { color: var(--text-main); }
+html[data-theme="light"] .sidebar-section-title { color: #7d8ba3; }
+
+html[data-theme="light"] .cat-chip { color: var(--text-muted); }
+html[data-theme="light"] .cat-chip:hover { color: var(--text-main); border-color: #a9b6ca; }
+html[data-theme="light"] .cat-chip.active { color: #fff; }
+
+html[data-theme="light"] .yt-thumb-container { background: #e6ebf5; }
+html[data-theme="light"] .yt-video-title { color: var(--text-main); }
+html[data-theme="light"] .yt-creator-name { color: var(--text-muted); }
+html[data-theme="light"] .yt-creator-name:hover { color: var(--text-main); }
+html[data-theme="light"] .story-avatar img { border-color: #fff; }
+
+html[data-theme="light"] .form-input,
+html[data-theme="light"] .form-select,
+html[data-theme="light"] .form-textarea { color: var(--text-main); }
+html[data-theme="light"] .form-input::placeholder,
+html[data-theme="light"] .form-textarea::placeholder { color: #8d9bb2; }
+html[data-theme="light"] .modal-dialog { background: var(--bg-card); }
+html[data-theme="light"] .btn-danger-sm { color: #b91c1c; }
+
+/* ------------------------------------------------------------
+   4. Light adaptation for page-level cards that hardcoded #131520.
+   ------------------------------------------------------------ */
+html[data-theme="light"] .creator-banner-card,
+html[data-theme="light"] .studio-stat-card,
+html[data-theme="light"] .section-card,
+html[data-theme="light"] .admin-stat-card,
+html[data-theme="light"] .admin-section,
+html[data-theme="light"] .auth-card,
+html[data-theme="light"] .live-chat-panel,
+html[data-theme="light"] .stream-thumb-card {
+  background: var(--bg-card);
+  border-color: var(--border);
+}
+html[data-theme="light"] .super-chat-pinned-tray { background: var(--bg-subtle); }
+html[data-theme="light"] .studio-stat-val,
+html[data-theme="light"] .admin-stat-num,
+html[data-theme="light"] .am-title { color: var(--text-main); }
+html[data-theme="light"] .studio-tab-btn,
+html[data-theme="light"] .admin-tab-btn { color: var(--text-muted); }
+html[data-theme="light"] .studio-tab-btn.active,
+html[data-theme="light"] .admin-tab-btn.active { color: #fff; }
+html[data-theme="light"] .am-table td { border-bottom-color: var(--border); }
+html[data-theme="light"] .role-btn { background: rgba(15, 23, 41, 0.04); color: var(--text-muted); }
+html[data-theme="light"] .role-btn.active { color: #fff; }
+html[data-theme="light"] .demo-creds-box { background: rgba(15, 23, 41, 0.04); }
+html[data-theme="light"] .alert-error { background: #fdecec; color: #b91c1c; border-color: #f3b4b4; }
+html[data-theme="light"] .alert-success { background: #e7f8ef; color: #14754a; border-color: #a9e3c4; }
+
+/* ------------------------------------------------------------
+   5. Light adaptation for the messaging drawer and the studios.
+   ------------------------------------------------------------ */
+html[data-theme="light"] #modalChatWindow .ig-side-head,
+html[data-theme="light"] #modalChatWindow .ig-contact-name,
+html[data-theme="light"] #modalChatWindow .ig-contact.unread .ig-contact-last { color: var(--text-main); }
+html[data-theme="light"] #modalChatWindow .ig-chat-search {
+  background: rgba(15, 23, 41, 0.05); color: var(--text-main);
+}
+html[data-theme="light"] #modalChatWindow .ig-contact:hover,
+html[data-theme="light"] #modalChatWindow .ig-contact.active { background: rgba(15, 23, 41, 0.05); }
+html[data-theme="light"] #modalChatWindow .ig-contact-avatar { background: #dbe3f0; }
+html[data-theme="light"] #modalChatWindow .chat-bubble.incoming { background: #e6ebf5; color: var(--text-main); }
+html[data-theme="light"] #modalChatWindow .ig-msg-time { color: #64748b; }
+
+html[data-theme="light"] .asyvssl-lib { background: rgba(255, 255, 255, 0.97); }
+html[data-theme="light"] .asyvssl-lib-title,
+html[data-theme="light"] .asyvssl-title { color: #0c6b96; }
+html[data-theme="light"] .asyvsslx-btn,
+html[data-theme="light"] .asyvsslx-title {
+  background: rgba(15, 23, 41, 0.05);
+  border-color: var(--border);
+  color: var(--text-main);
+}
+html[data-theme="light"] .asyvsslx-btn:hover { background: var(--bg-subtle); }
+html[data-theme="light"] .asyv-note-box { background: rgba(15, 23, 41, 0.04); color: var(--text-muted); }
+html[data-theme="light"] .subscribed-state { background: #dfe6f2 !important; color: #33415a !important; }
+
+/* ------------------------------------------------------------
+   6. Inline styles. The app writes a lot of style="..." colour, so
+      these attribute rules retarget them in one place instead of
+      touching hundreds of markup lines. Anything that paints its own
+      background (badges, gradient buttons) is intentionally skipped.
+   ------------------------------------------------------------ */
+html[data-theme="light"] [style*="color: white"]:not([style*="background"]),
+html[data-theme="light"] [style*="color: #fff"]:not([style*="background"]),
+html[data-theme="light"] [style*="color:#fff"]:not([style*="background"]) {
+  color: var(--text-main) !important;
+}
+
+html[data-theme="light"] [style*="background: #131520"],
+html[data-theme="light"] [style*="background: #141418"],
+html[data-theme="light"] [style*="background: #0f1117"],
+html[data-theme="light"] [style*="background: #1a1d2e"] {
+  background: var(--bg-card) !important;
+}
+html[data-theme="light"] [style*="background: #131520"][style*="color: white"],
+html[data-theme="light"] [style*="background: #141418"][style*="color: white"] {
+  color: var(--text-main) !important;
+}
+
+/* subtle white hairlines/fills used for hover rows read as nothing on white */
+html[data-theme="light"] [style*="background: rgba(255, 255, 255, 0.02)"],
+html[data-theme="light"] [style*="background: rgba(255, 255, 255, 0.03)"],
+html[data-theme="light"] [style*="background: rgba(255, 255, 255, 0.04)"],
+html[data-theme="light"] [style*="background: rgba(255,255,255,0.02)"],
+html[data-theme="light"] [style*="background: rgba(255,255,255,0.04)"] {
+  background: rgba(15, 23, 41, 0.035) !important;
+}
+html[data-theme="light"] [style*="border: 1px solid rgba(255, 255, 255, 0.08)"],
+html[data-theme="light"] [style*="border: 1px solid rgba(255,255,255,0.08)"] {
+  border-color: var(--border) !important;
+}
+
+/* pale accent text that only ever worked on a dark background */
+html[data-theme="light"] [style*="color: #f87171"]:not([style*="background"]),
+html[data-theme="light"] [style*="color: #fca5a5"]:not([style*="background"]) { color: #b91c1c !important; }
+html[data-theme="light"] [style*="color: #fbbf24"]:not([style*="background"]) { color: #92610a !important; }
+html[data-theme="light"] [style*="color: #34d399"]:not([style*="background"]),
+html[data-theme="light"] [style*="color: #10b981"]:not([style*="background"]) { color: #047857 !important; }
+html[data-theme="light"] [style*="color: #38bdf8"]:not([style*="background"]) { color: #0369a1 !important; }
+html[data-theme="light"] [style*="color: #f472b6"]:not([style*="background"]),
+html[data-theme="light"] [style*="color: #fb7185"]:not([style*="background"]) { color: #be185d !important; }
+html[data-theme="light"] [style*="color: #e2e8f0"]:not([style*="background"]),
+html[data-theme="light"] [style*="color: #cbd5e1"]:not([style*="background"]),
+html[data-theme="light"] [style*="color: #f1f5f9"]:not([style*="background"]),
+html[data-theme="light"] [style*="color: #a1a1aa"]:not([style*="background"]) { color: var(--text-muted) !important; }
+html[data-theme="light"] [style*="color: #ef4444"]:not([style*="background"]) { color: #dc2626 !important; }
+
+/* ------------------------------------------------------------
+   7. Surfaces that stay dark on purpose, exactly like YouTube keeps
+      its player dark: cinema stage, shorts phone, full-screen photo,
+      live player and every scrim sitting over a video. Their text is
+      white by design, so these exceptions come after section 6 and
+      take precedence over it (equal weight, later in the file).
+   ------------------------------------------------------------ */
+html[data-theme="light"] .theater-modal-wrapper [style*="color: white"],
+html[data-theme="light"] .theater-modal-wrapper [style*="color: #fff"],
+html[data-theme="light"] .modal-backdrop [style*="color: white"],
+html[data-theme="light"] #lightboxPhotoStage [style*="color: white"],
+html[data-theme="light"] #lightboxPhotoStage [style*="color: #fff"],
+html[data-theme="light"] .live-player-box [style*="color: white"],
+html[data-theme="light"] .shorts-frame [style*="color: white"],
+html[data-theme="light"] .shorts-comment-panel [style*="color: white"],
+html[data-theme="light"] .asyv-player-toolbar [style*="color: white"],
+html[data-theme="light"] .asyv-hover-overlay [style*="color: white"],
+html[data-theme="light"] .iphone-bottom-overlay [style*="color: white"],
+html[data-theme="light"] .asyv-photo-fs-exit [style*="color: white"],
+html[data-theme="light"] .asyvssl-stage [style*="color: white"],
+html[data-theme="light"] .asyvssl-lib [style*="color: white"],
+html[data-theme="light"] .shorts-meta-overlay [style*="color: #e2e8f0"],
+html[data-theme="light"] .asyv-hover-bar,
+html[data-theme="light"] .asyv-tool-chip,
+html[data-theme="light"] .chat-bubble[style*="color: #fff"] {
+  color: #fff !important;
+}
+
+/* text that always sits on a coloured chip, button or badge */
+html[data-theme="light"] .btn-ig-gradient[style*="color: white"],
+html[data-theme="light"] .btn-ig-gradient[style*="color: #fff"],
+html[data-theme="light"] .cat-chip.active[style*="color: white"],
+html[data-theme="light"] .role-btn.active[style*="color: white"],
+html[data-theme="light"] .studio-tab-btn.active[style*="color: white"],
+html[data-theme="light"] .admin-tab-btn.active[style*="color: white"],
+html[data-theme="light"] .yt-live-badge[style*="color: white"],
+html[data-theme="light"] .live-badge[style*="color: white"],
+html[data-theme="light"] .unread-bubble-badge[style*="color: white"],
+html[data-theme="light"] .yt-duration-badge[style*="color: white"],
+html[data-theme="light"] .super-chat-pill[style*="color: white"],
+html[data-theme="light"] .viewer-count-pill[style*="color: white"],
+html[data-theme="light"] .asyvssl-btn.primary[style*="color: #fff"],
+html[data-theme="light"] .asyvsslx-chip[style*="color: #fff"],
+html[data-theme="light"] .asyvsslx-badge[style*="color: #fff"] {
+  color: #fff !important;
+}
+html[data-theme="light"] .shorts-meta-overlay .shorts-desc { color: #e2e8f0 !important; }
+
+/* ------------------------------------------------------------
+   8. Theme selector component (new markup only - no existing rule
+      is reused or replaced apart from the .icon-button shell).
+   ------------------------------------------------------------ */
+.asyvth-wrap { position: relative; display: inline-flex; }
+.asyvth-trigger { gap: 6px; }
+.asyvth-trigger .asyvth-ico { display: inline-flex; align-items: center; }
+.asyvth-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 1200;
+  width: 268px;
+  max-width: calc(100vw - 24px);
+  padding: 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  display: none;
+  animation: asyvthIn 0.16s ease-out;
+}
+.asyvth-panel.is-open { display: block; }
+.asyvth-panel.asyvth-inline {
+  position: static;
+  width: 100%;
+  display: block;
+  animation: none;
+}
+@keyframes asyvthIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.asyvth-head {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  padding: 2px 4px 8px;
+}
+.asyvth-opts { display: grid; gap: 6px; }
+.asyvth-inline .asyvth-opts { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.asyvth-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 11px;
+  text-align: left;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.asyvth-opt:hover { color: var(--text-main); border-color: var(--accent); transform: translateY(-1px); }
+.asyvth-opt[aria-pressed="true"] {
+  color: var(--text-main);
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent-ring) inset;
+}
+.asyvth-opt .asyvth-ico { flex-shrink: 0; color: var(--accent); }
+.asyvth-opt .asyvth-check { margin-left: auto; opacity: 0; color: var(--accent); }
+.asyvth-opt[aria-pressed="true"] .asyvth-check { opacity: 1; }
+.asyvth-sub { display: block; font-size: 10px; font-weight: 600; color: var(--text-dim); margin-top: 2px; }
+.asyvth-swatches { display: flex; align-items: center; gap: 8px; padding: 10px 4px 2px; flex-wrap: wrap; }
+.asyvth-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.asyvth-swatch:hover { transform: scale(1.14); }
+.asyvth-swatch[aria-pressed="true"] { border-color: var(--text-main); box-shadow: 0 0 0 2px var(--bg-card), 0 0 0 4px var(--accent); }
+.asyvth-note { font-size: 10px; color: var(--text-dim); padding: 8px 4px 0; line-height: 1.45; }
+.asyvth-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 6px rgba(var(--accent-rgb), 0.9);
+}
+
+/* Smooth, contained cross-fade while a theme is being switched. */
+html.asyvth-switching body,
+html.asyvth-switching .yt-header,
+html.asyvth-switching .yt-sidebar,
+html.asyvth-switching .section-card,
+html.asyvth-switching .auth-card,
+html.asyvth-switching .modal-dialog,
+html.asyvth-switching .admin-section,
+html.asyvth-switching .cat-chip,
+html.asyvth-switching .icon-button,
+html.asyvth-switching .sidebar-nav-item,
+html.asyvth-switching .asyvth-opt {
+  transition: background-color 0.28s ease, color 0.28s ease, border-color 0.28s ease;
+}
+
+@media (max-width: 640px) {
+  .asyvth-panel { position: fixed; top: 66px; right: 10px; left: 10px; width: auto; }
+}
