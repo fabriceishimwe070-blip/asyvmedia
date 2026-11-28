@@ -1,0 +1,170 @@
+﻿    .live-layout {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 20px;
+      max-width: 1540px;
+      margin: 20px auto;
+      padding: 0 20px;
+    }
+    @media (max-width: 1080px) {
+      .live-layout { grid-template-columns: 1fr; }
+    }
+    .live-player-box {
+      background: #000;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      aspect-ratio: 16 / 9;
+      position: relative;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .live-badge {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: #dc2626;
+      color: white;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 15;
+      box-shadow: 0 2px 8px rgba(220, 38, 38, 0.6);
+      animation: pulseLive 1.5s infinite;
+    }
+    .viewer-count-pill {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(8px);
+      color: white;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      z-index: 15;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .broadcaster-status-banner {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(220, 38, 38, 0.9);
+      color: white;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 16px;
+      border-radius: 9999px;
+      z-index: 20;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(220, 38, 38, 0.5);
+    }
+    .live-controls-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, transparent 100%);
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      opacity: 0.92;
+      transition: opacity 0.2s;
+      z-index: 15;
+    }
+    .live-chat-panel {
+      background: #131520;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 120px);
+      min-height: 540px;
+      overflow: hidden;
+    }
+    .chat-head-bar {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-sidebar);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .super-chat-pinned-tray {
+      background: #1a1d2e;
+      border-bottom: 1px solid var(--border);
+      max-height: 140px;
+      overflow-y: auto;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .super-chat-pill {
+      border-radius: 8px;
+      padding: 8px 12px;
+      color: white;
+      font-size: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    }
+    .sc-gold { background: linear-gradient(90deg, #d97706, #fbbf24); color: #000; font-weight: 700; }
+    .chat-messages-stream {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .chat-msg-row {
+      display: flex;
+      gap: 8px;
+      line-height: 1.4;
+    }
+    .chat-msg-author {
+      font-weight: 800;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .chat-input-box {
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-card);
+      display: flex;
+      gap: 8px;
+    }
+    .streams-tray-bar {
+      margin-bottom: 20px;
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+    }
+    .stream-thumb-card {
+      background: #131520;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+      min-width: 240px;
+      cursor: pointer;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      transition: all 0.2s;
+    }
+    .stream-thumb-card:hover, .stream-thumb-card.active {
+      border-color: #ef4444;
+      background: rgba(220, 38, 38, 0.08);
+    }

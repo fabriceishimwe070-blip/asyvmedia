@@ -1,0 +1,55 @@
+﻿    .auth-container {
+      max-width: 480px;
+      margin: 60px auto;
+      padding: 0 20px;
+    }
+    .auth-card {
+      background: #131520;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 36px;
+      box-shadow: var(--shadow-lg);
+    }
+    .role-switcher-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .role-btn {
+      padding: 10px 8px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+    }
+    .role-btn.active {
+      background: var(--ig-gradient);
+      color: white;
+      border-color: transparent;
+    }
+    .demo-creds-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 20px;
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+    .demo-fill-btn {
+      background: none;
+      border: 1px dashed var(--ig-pink);
+      color: var(--ig-pink);
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+    }

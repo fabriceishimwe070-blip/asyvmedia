@@ -1,0 +1,51 @@
+{
+  "name": "asyvmedia-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ASYVMEDIA Studio — modern JavaScript/React implementation with Node API and SQLite/PostgreSQL-ready Prisma data layer",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "db:push": "prisma db push",
+    "db:seed": "node --env-file=.env --import tsx prisma/seed.ts",
+    "db:studio": "prisma studio",
+    "db:import": "node --env-file=.env --import tsx scripts/import-mysql-dump.ts",
+    "db:verify": "node --env-file=.env --import tsx scripts/verify-data.ts",
+    "db:use:postgres": "node scripts/use-postgres-schema.mjs",
+    "db:generate:postgres": "prisma generate --schema prisma/schema.postgres.prisma",
+    "db:push:postgres": "prisma db push --schema prisma/schema.postgres.prisma",
+    "db:sql:supabase": "node scripts/gen-supabase-sql.mjs",
+    "worker": "node --env-file=.env --import tsx worker/index.ts",
+    "worker:once": "node --env-file=.env --import tsx worker/index.ts --once",
+    "test": "node --env-file=.env --test tests/*.test.mjs"
+  },
+  "prisma": {
+    "seed": "node --env-file=.env --import tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.7.0",
+    "bcryptjs": "^3.0.2",
+    "jose": "^6.0.11",
+    "next": "^15.5.4",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "zod": "^4.1.5"
+  },
+  "devDependencies": {
+    "@types/node": "^24.3.1",
+    "@types/react": "^19.1.10",
+    "@types/react-dom": "^19.1.7",
+    "prisma": "^6.7.0",
+    "tsx": "^4.20.4",
+    "typescript": "^5.9.2"
+  },
+  "allowScripts": {
+    "@prisma/client@6.19.3": true,
+    "prisma@6.19.3": true,
+    "@prisma/engines@6.19.3": true,
+    "esbuild@0.28.2": true
+  }
+}

@@ -1,0 +1,10 @@
+﻿    .am-wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 60px; }
+    .am-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; gap: 12px; flex-wrap: wrap; }
+    .am-title { font-size: 22px; font-weight: 800; color: #fff; }
+    .am-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; margin-bottom: 24px; }
+    .am-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .am-msg { font-size: 13px; margin-top: 12px; }
+    .am-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .am-table th { text-align: left; color: var(--text-dim); font-size: 11px; text-transform: uppercase; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    .am-table td { padding: 10px; border-bottom: 1px solid rgba(255,255,255,.05); color: var(--text-main); }
+    .am-scroll { overflow-x: auto; }

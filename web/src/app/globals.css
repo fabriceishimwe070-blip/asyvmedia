@@ -1,0 +1,26 @@
+/* Original stylesheets are intentionally imported verbatim: the React port
+   must look and feel exactly like the PHP application it replaces. */
+@import '../../styles/style.css';
+@import '../../styles/theme.css';
+@import '../../styles/asyv_slideshow.css';
+@import '../../styles/asyv_slideshow_addon.css';
+
+/* Page-scoped styles lifted unchanged from the original <style> blocks. */
+@import '../../styles/feed-page.css';
+@import '../../styles/member-page.css';
+@import '../../styles/admin-page.css';
+@import '../../styles/admin_members-page.css';
+@import '../../styles/live-page.css';
+@import '../../styles/login-page.css';
+@import '../../styles/forgot-password-page.css';
+
+/* Small corrections that the legacy inline styles could not express. */
+html { color-scheme: dark; }
+html[data-theme='light'] { color-scheme: light; }
+
+/* Toast host shared by every React page. */
+.asyv-toast-stack { position: fixed; right: 18px; bottom: 18px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+.asyv-toast { max-width: 380px; padding: 11px 16px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-main); font-size: 13px; box-shadow: var(--shadow-lg); animation: asyv-toast-in 0.18s ease-out; }
+.asyv-toast-success { border-color: rgba(52, 211, 153, 0.55); }
+.asyv-toast-error { border-color: rgba(244, 63, 94, 0.65); }
+@keyframes asyv-toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }

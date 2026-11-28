@@ -1,0 +1,22 @@
+{
+  "name": "asyvmedia",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ASYVMEDIA Studio — JavaScript-only runtime (Next.js app lives in web/)",
+  "engines": {
+    "node": ">=20.19.0",
+    "npm": ">=10"
+  },
+  "scripts": {
+    "dev": "npm --prefix web run dev",
+    "build": "npm --prefix web run build",
+    "start": "npm --prefix web run start",
+    "typecheck": "npm --prefix web run typecheck",
+    "test": "npm --prefix web test",
+    "db:push": "npm --prefix web run db:push",
+    "db:seed": "npm --prefix web run db:seed",
+    "db:verify": "npm --prefix web run db:verify",
+    "worker": "npm --prefix web run worker",
+    "worker:once": "npm --prefix web run worker:once"
+  }
+}
