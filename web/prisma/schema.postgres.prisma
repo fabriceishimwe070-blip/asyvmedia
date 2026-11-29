@@ -1,11 +1,6 @@
 // ASYVMEDIA Studio data model.
-// Mirrors the original MySQL schema (all.sql + db.php self-healing additions)
-// plus two tables the original app needed but never declared:
-//   live_stream_viewers (viewer heartbeats) and sessions (Node auth).
-//
-// This is the Supabase PostgreSQL schema. It intentionally matches
-// schema.prisma field-for-field (including Int identifiers) so application
-// code does not need type changes when the app is pointed at Supabase.
+// Local development uses schema.prisma (SQLite); production builds explicitly
+// generate the Prisma Client from this PostgreSQL schema.
 
 generator client {
   provider = "prisma-client-js"
@@ -163,15 +158,15 @@ model watch_later {
 }
 
 model messages {
-  id              Int      @id @default(autoincrement())
-  sender_id       Int
-  receiver_id     Int
-  message_type    String   @default("text")
-  message_text    String?
-  media_url       String?
-  duration_seconds Int     @default(0)
-  is_read         Boolean  @default(false)
-  created_at      DateTime @default(now())
+  id               Int      @id @default(autoincrement())
+  sender_id        Int
+  receiver_id      Int
+  message_type     String   @default("text")
+  message_text     String?
+  media_url        String?
+  duration_seconds Int      @default(0)
+  is_read          Boolean  @default(false)
+  created_at       DateTime @default(now())
   @@index([sender_id])
   @@index([receiver_id])
   @@index([is_read])
@@ -179,17 +174,17 @@ model messages {
 }
 
 model calls {
-  id              Int       @id @default(autoincrement())
-  room_name       String    @unique
-  caller_id       Int
-  receiver_id     Int
-  call_type       String    @default("video")
-  status          String    @default("ringing")
-  started_at      DateTime?
-  ended_at        DateTime?
-  duration_seconds Int      @default(0)
-  created_at      DateTime  @default(now())
-  updated_at      DateTime  @updatedAt
+  id               Int       @id @default(autoincrement())
+  room_name        String    @unique
+  caller_id        Int
+  receiver_id      Int
+  call_type        String    @default("video")
+  status           String    @default("ringing")
+  started_at       DateTime?
+  ended_at         DateTime?
+  duration_seconds Int       @default(0)
+  created_at       DateTime  @default(now())
+  updated_at       DateTime  @updatedAt
   @@index([caller_id])
   @@index([receiver_id])
   @@index([status])
@@ -247,18 +242,18 @@ model country_payment_methods {
 }
 
 model advertisers {
-  id                           Int      @id @default(autoincrement())
-  user_id                      Int?
-  organization_id              Int      @default(1)
-  advertiser_type              String   @default("business")
-  business_name                String?
-  contact_name                 String
-  email                        String
-  phone                        String
-  country_id                   Int      @default(1)
-  tax_or_registration_number   String?
-  billing_address              String?
-  created_at                   DateTime @default(now())
+  id                         Int      @id @default(autoincrement())
+  user_id                    Int?
+  organization_id            Int      @default(1)
+  advertiser_type            String   @default("business")
+  business_name              String?
+  contact_name               String
+  email                      String
+  phone                      String
+  country_id                 Int      @default(1)
+  tax_or_registration_number String?
+  billing_address            String?
+  created_at                 DateTime @default(now())
   @@index([user_id])
   @@index([country_id])
   @@index([email])
@@ -305,39 +300,39 @@ model advertisement_campaigns {
 }
 
 model live_streams {
-  id                  Int       @id @default(autoincrement())
-  creator_id          Int
-  organization_id     Int       @default(1)
-  title               String
-  description         String?
-  category            String    @default("Live")
-  stream_key          String
-  playback_url        String?
-  thumbnail_url       String?
-  camera_device_name  String    @default("Default System Camera")
-  stream_source_type  String    @default("webcam")
-  stream_status       String    @default("live")
-  moderation_status   String    @default("active")
-  viewer_count        Int       @default(0)
-  peak_viewers        Int       @default(0)
-  recorded_video_url  String?
-  is_saved_public     Boolean   @default(false)
-  livekit_room_name   String?
-  started_at          DateTime?
-  ended_at            DateTime?
-  created_at          DateTime  @default(now())
+  id                 Int       @id @default(autoincrement())
+  creator_id         Int
+  organization_id    Int       @default(1)
+  title              String
+  description        String?
+  category           String    @default("Live")
+  stream_key         String
+  playback_url       String?
+  thumbnail_url      String?
+  camera_device_name String    @default("Default System Camera")
+  stream_source_type String    @default("webcam")
+  stream_status      String    @default("live")
+  moderation_status  String    @default("active")
+  viewer_count       Int       @default(0)
+  peak_viewers       Int       @default(0)
+  recorded_video_url String?
+  is_saved_public    Boolean   @default(false)
+  livekit_room_name  String?
+  started_at         DateTime?
+  ended_at           DateTime?
+  created_at         DateTime  @default(now())
   @@index([creator_id])
   @@index([stream_status])
 }
 
 model live_stream_signals {
-  id           Int      @id @default(autoincrement())
-  stream_id    Int
-  sender_role  String
-  client_id    String
-  signal_type  String
-  signal_data  String
-  created_at   DateTime @default(now())
+  id          Int      @id @default(autoincrement())
+  stream_id   Int
+  sender_role String
+  client_id   String
+  signal_type String
+  signal_data String
+  created_at  DateTime @default(now())
   @@index([stream_id])
   @@index([client_id])
   @@index([created_at])
@@ -360,49 +355,49 @@ model live_chat_messages {
 }
 
 model live_stream_viewers {
-  id                    Int       @id @default(autoincrement())
-  stream_id             Int
-  user_id               Int?
-  viewer_session_token  String    @unique
-  last_heartbeat_at     DateTime  @default(now())
-  created_at            DateTime  @default(now())
+  id                   Int      @id @default(autoincrement())
+  stream_id            Int
+  user_id              Int?
+  viewer_session_token String   @unique
+  last_heartbeat_at    DateTime @default(now())
+  created_at           DateTime @default(now())
   @@index([stream_id])
   @@index([last_heartbeat_at])
 }
 
 model creator_monetization {
-  id                      Int       @id @default(autoincrement())
-  creator_id              Int       @unique
-  organization_id         Int       @default(1)
-  status                  String    @default("not_applied")
-  total_estimated_earnings Decimal  @default(0)
-  confirmed_earnings      Decimal   @default(0)
-  pending_earnings        Decimal   @default(0)
-  available_payout        Decimal   @default(0)
-  total_paid_out          Decimal   @default(0)
-  currency                String    @default("USD")
-  created_at              DateTime  @default(now())
-  updated_at              DateTime  @updatedAt
+  id                       Int       @id @default(autoincrement())
+  creator_id               Int       @unique
+  organization_id          Int       @default(1)
+  status                   String    @default("not_applied")
+  total_estimated_earnings Decimal   @default(0)
+  confirmed_earnings       Decimal   @default(0)
+  pending_earnings         Decimal   @default(0)
+  available_payout         Decimal   @default(0)
+  total_paid_out           Decimal   @default(0)
+  currency                 String    @default("USD")
+  created_at               DateTime  @default(now())
+  updated_at               DateTime  @updatedAt
 }
 
 model creator_revenue_events {
-  id                       Int      @id @default(autoincrement())
-  event_uuid               String   @unique
-  creator_id               Int
-  organization_id          Int      @default(1)
-  content_id               Int?
-  content_type             String   @default("long_video")
-  reference_transaction_id String?
-  gross_amount             Decimal  @default(0)
-  platform_share_percentage Decimal @default(30)
-  platform_share_amount    Decimal  @default(0)
-  creator_share_percentage Decimal  @default(70)
-  creator_share_amount     Decimal  @default(0)
-  net_creator_amount       Decimal  @default(0)
-  currency                 String   @default("USD")
-  status                   String   @default("confirmed")
-  notes                    String?
-  created_at               DateTime @default(now())
+  id                        Int      @id @default(autoincrement())
+  event_uuid                String   @unique
+  creator_id                Int
+  organization_id           Int      @default(1)
+  content_id                Int?
+  content_type              String   @default("long_video")
+  reference_transaction_id  String?
+  gross_amount              Decimal  @default(0)
+  platform_share_percentage Decimal  @default(30)
+  platform_share_amount     Decimal  @default(0)
+  creator_share_percentage  Decimal  @default(70)
+  creator_share_amount      Decimal  @default(0)
+  net_creator_amount        Decimal  @default(0)
+  currency                  String   @default("USD")
+  status                    String   @default("confirmed")
+  notes                     String?
+  created_at                DateTime @default(now())
   @@index([creator_id])
   @@index([status])
 }
@@ -464,28 +459,28 @@ model password_resets {
 }
 
 model transcode_jobs {
-  id                       Int      @id @default(autoincrement())
-  post_id                  Int
-  user_id                  Int?
-  source_path              String
-  source_width             Int      @default(0)
-  source_height            Int      @default(0)
-  source_short_side        Int      @default(0)
-  source_duration_seconds  Decimal  @default(0)
-  source_bitrate_kbps      Int      @default(0)
-  wanted_profiles          String   @default("")
-  done_profiles            String   @default("")
-  status                   String   @default("queued")
-  progress_percent         Int      @default(0)
-  step_label               String?
-  attempts                 Int      @default(0)
-  engine                   String?
-  error_message            String?
-  spawn_key                String   @default("")
-  started_at               DateTime?
-  finished_at              DateTime?
-  created_at               DateTime @default(now())
-  updated_at               DateTime @updatedAt
+  id                      Int      @id @default(autoincrement())
+  post_id                 Int
+  user_id                 Int?
+  source_path             String
+  source_width            Int      @default(0)
+  source_height           Int      @default(0)
+  source_short_side       Int      @default(0)
+  source_duration_seconds Decimal  @default(0)
+  source_bitrate_kbps     Int      @default(0)
+  wanted_profiles         String   @default("")
+  done_profiles           String   @default("")
+  status                  String   @default("queued")
+  progress_percent        Int      @default(0)
+  step_label              String?
+  attempts                Int      @default(0)
+  engine                  String?
+  error_message           String?
+  spawn_key               String   @default("")
+  started_at              DateTime?
+  finished_at             DateTime?
+  created_at              DateTime @default(now())
+  updated_at              DateTime @updatedAt
   @@index([post_id])
   @@index([status])
   @@index([created_at])
@@ -514,16 +509,15 @@ model post_renditions {
 }
 
 model download_subscriptions {
-  id                    Int       @id @default(autoincrement())
-  user_id               Int
-  subscriber_name       String
-  subscriber_email      String
-  status                String    @default("pending")
-  admin_note            String?
-  requested_at          DateTime  @default(now())
-  decided_at            DateTime?
-  decided_by_admin_id   Int?
-  @@unique([user_id])
+  id                  Int       @id @default(autoincrement())
+  user_id             Int       @unique
+  subscriber_name     String
+  subscriber_email    String
+  status              String    @default("pending")
+  admin_note          String?
+  requested_at        DateTime  @default(now())
+  decided_at          DateTime?
+  decided_by_admin_id Int?
   @@index([status])
 }
 

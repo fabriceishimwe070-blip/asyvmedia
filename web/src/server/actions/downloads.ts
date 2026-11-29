@@ -1,7 +1,5 @@
-import { stat } from 'node:fs/promises';
-import { createReadStream } from 'node:fs';
-import { Readable } from 'node:stream';
 import { prisma } from '@/lib/db';
+import { rawQuery } from '@/lib/raw';
 import { ApiError } from '@/lib/http';
 import { requireUser } from '@/lib/auth';
 import { auditLog, clientIp, int, text } from '@/lib/utils';
@@ -49,16 +47,36 @@ export const downloadPost: ActionHandler = async ({ user, url, input, request })
   }
 
   const filePath = localPathForUrl(mediaUrl);
-  if (!filePath) throw new ApiError('The media file is missing from server storage.', 404);
-  const info = await stat(filePath).catch(() => null);
-  if (!info || !info.isFile()) throw new ApiError('The media file is missing from server storage.', 404);
+  let size: number;
+  let contentType: string;
+  let stream: ReadableStream<Uint8Array>;
+  if (filePath) {
+    const info = await stat(filePath).catch(() => null);
+    if (!info?.isFile()) throw new ApiError('The media file is missing from server storage.', 404);
+    size = info.size;
+    contentType = mimeForFile(filePath);
+    stream = Readable.toWeb(createReadStream(filePath)) as ReadableStream<Uint8Array>;
+  } else if (/^https:\/\//i.test(mediaUrl)) {
+    let remote: Response;
+    try {
+      remote = await fetch(mediaUrl, { redirect: 'error', signal: AbortSignal.timeout(30_000) });
+    } catch {
+      throw new ApiError('The media file could not be reached in persistent storage.', 502);
+    }
+    if (!remote.ok || !remote.body) throw new ApiError('The media file could not be reached in persistent storage.', 404);
+    size = Number(remote.headers.get('content-length')) || 0;
+    contentType = remote.headers.get('content-type') || 'application/octet-stream';
+    stream = remote.body as ReadableStream<Uint8Array>;
+  } else {
+    throw new ApiError('The media file is missing from server storage.', 404);
+  }
 
   const title = text(post.title, 200)
     .replace(/[^A-Za-z0-9 _.-]/g, '')
     .replace(/[ .]+/g, '_')
     .replace(/^_+|_+$/g, '') || 'asyvmedia-production';
   const suffix = renditionId ? `-${label.replace(/[^A-Za-z0-9_-]/g, '_')}` : '-original';
-  const ext = (filePath.split('.').pop() || 'bin').replace(/[^A-Za-z0-9]/g, '').slice(0, 5) || 'bin';
+  const ext = (mediaUrl.split('?')[0].split('.').pop() || 'bin').replace(/[^A-Za-z0-9]/g, '').slice(0, 5) || 'bin';
   const fileName = `${title}${suffix}.${ext}`;
 
   try {
@@ -69,7 +87,7 @@ export const downloadPost: ActionHandler = async ({ user, url, input, request })
         rendition_id: renditionId,
         quality_label: label,
         file_name: fileName,
-        filesize_bytes: BigInt(info.size),
+        filesize_bytes: BigInt(size),
         ip_address: clientIp(request),
         user_agent: (request.headers.get('user-agent') || '').slice(0, 255),
       },
@@ -86,15 +104,13 @@ export const downloadPost: ActionHandler = async ({ user, url, input, request })
     ipAddress: clientIp(request),
   });
 
-  const nodeStream = createReadStream(filePath);
-  const webStream = Readable.toWeb(nodeStream) as ReadableStream;
-  return new Response(webStream, {
+  return new Response(stream, {
     status: 200,
     headers: {
       'Content-Description': 'File Transfer',
-      'Content-Type': mimeForFile(filePath),
+      'Content-Type': contentType,
       'Content-Disposition': `attachment; filename="${fileName}"`,
-      'Content-Length': String(info.size),
+      ...(size ? { 'Content-Length': String(size) } : {}),
       'X-Content-Type-Options': 'nosniff',
       'X-ASYV-Download-Quality': label,
       'Cache-Control': 'private, no-store, must-revalidate',
