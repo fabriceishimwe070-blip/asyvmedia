@@ -1,4 +1,4 @@
-/** Prints row counts for every table in the configured database. */
+/** Prints row counts for every table in the configured database without exposing credentials. */
 import { prisma } from '../src/lib/db';
 
 async function tableNames(): Promise<string[]> {
@@ -9,7 +9,7 @@ async function tableNames(): Promise<string[]> {
     return rows.map((row) => row.name);
   } catch {
     const rows = await prisma.$queryRawUnsafe<Array<{ table_name: string }>>(
-      "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY table_name",
+      "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE' ORDER BY table_name",
     );
     return rows.map((row) => row.table_name);
   }
@@ -31,7 +31,16 @@ async function main() {
   }
   console.log('-'.repeat(50));
   console.log('Total'.padEnd(38), String(total));
-  console.log(`Database: ${process.env.DATABASE_URL || '(not set)'}`);
+  const databaseUrl = process.env.DATABASE_URL;
+  let provider = '(not set)';
+  if (databaseUrl) {
+    try {
+      provider = new URL(databaseUrl).protocol.replace(':', '') || 'configured';
+    } catch {
+      provider = databaseUrl.startsWith('file:') ? 'sqlite' : 'configured';
+    }
+  }
+  console.log(`Database provider: ${provider}`);
 }
 
 void main()

@@ -534,7 +534,7 @@ export const toggleSubscribe: ActionHandler = async ({ user, input }) => {
   if (existing) {
     await prisma.subscriptions.delete({ where: { id: existing.id } });
     await rawExecute(
-      'UPDATE users SET subscribers_count = MAX(0, subscribers_count - 1) WHERE id = ?',
+      'UPDATE users SET subscribers_count = GREATEST(0, subscribers_count - 1) WHERE id = ?',
       creatorId,
     );
   } else {
@@ -568,7 +568,7 @@ export const toggleFollow: ActionHandler = async ({ user, input }) => {
   let following = false;
   if (existing) {
     await prisma.follows.delete({ where: { id: existing.id } });
-    await rawExecute('UPDATE users SET followers_count = MAX(0, followers_count - 1) WHERE id = ?', target);
+    await rawExecute('UPDATE users SET followers_count = GREATEST(0, followers_count - 1) WHERE id = ?', target);
   } else {
     await prisma.follows.create({ data: { follower_id: member.id, following_id: target } });
     await rawExecute('UPDATE users SET followers_count = followers_count + 1 WHERE id = ?', target);
