@@ -1,7 +1,7 @@
+
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "rootDirectory": "web",
   "installCommand": "npm ci",
   "buildCommand": "node scripts/use-postgres-schema.mjs && npx prisma generate && npm run build",
   "outputDirectory": ".next"
