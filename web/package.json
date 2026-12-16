@@ -26,7 +26,7 @@
     "seed": "node --env-file=.env --import tsx prisma/seed.ts"
   },
   "dependencies": {
-    "@prisma/client": "^6.7.0",
+    "@prisma/client": "6.12.0",
     "bcryptjs": "^3.0.2",
     "jose": "^6.0.11",
     "next": "^15.5.4",
@@ -38,14 +38,17 @@
     "@types/node": "^24.3.1",
     "@types/react": "^19.1.10",
     "@types/react-dom": "^19.1.7",
-    "prisma": "^6.7.0",
+    "prisma": "6.12.0",
     "tsx": "^4.20.4",
     "typescript": "^5.9.2"
   },
   "allowScripts": {
-    "@prisma/client@6.19.3": true,
-    "prisma@6.19.3": true,
-    "@prisma/engines@6.19.3": true,
+    "@prisma/client@6.12.0": true,
+    "prisma@6.12.0": true,
+    "@prisma/engines@6.12.0": true,
     "esbuild@0.28.2": true
+  },
+  "overrides": {
+    "postcss": "8.5.34"
   }
 }

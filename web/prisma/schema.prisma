@@ -2,16 +2,19 @@
 // Mirrors the original MySQL schema (all.sql + db.php self-healing additions)
 // plus two tables the original app needed but never declared:
 //   live_stream_viewers (viewer heartbeats) and sessions (Node auth).
-// SQLite is the zero-configuration default; schema.postgres.prisma is provided
-// for hosted PostgreSQL deployments.
+//
+// This is the Supabase PostgreSQL schema. It intentionally matches
+// schema.prisma field-for-field (including Int identifiers) so application
+// code does not need type changes when the app is pointed at Supabase.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 model organizations {
